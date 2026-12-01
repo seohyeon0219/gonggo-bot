@@ -173,10 +173,9 @@ function buildEmbed(job, urgentThreshold) {
   const deadlineStr = `${formatDate(job.pbancEndYmd)} (D-${dl})`;
   const urgentNote  = isUrgent ? `⚠️ **마감 ${dl}일 전!**\n` : '';
 
-  return {
+  const embed = {
     color,
-    title:       job.recrutPbancTtl ?? '(제목 없음)',
-    url:         job.srcUrl ?? null,
+    title:       (job.recrutPbancTtl ?? '(제목 없음)').slice(0, 256),
     description: `${urgentNote}🏛️ **${job.instNm ?? '-'}**`,
     fields: [
       { name: '📅 마감일',   value: deadlineStr,              inline: true  },
@@ -187,6 +186,12 @@ function buildEmbed(job, urgentThreshold) {
     footer:    { text: '공고봇 · 잡알리오' },
     timestamp: new Date().toISOString(),
   };
+  const rawUrl = (job.srcUrl ?? '').split(',')[0].trim();
+  if (rawUrl) {
+    const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    embed.url = url;
+  }
+  return embed;
 }
 
 function chunkArray(arr, size) {
